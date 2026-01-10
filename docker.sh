@@ -131,20 +131,112 @@ cmd_rebuild() {
 cmd_health() {
     echo -e "${GREEN}🏥 Verificando health checks...${NC}"
     echo ""
+    
+    # Verificar si jq está disponible
+    if command -v jq &> /dev/null; then
+        JQ_CMD="jq ."
+        USE_JQ=true
+    else
+        JQ_CMD="python3 -m json.tool 2>/dev/null || cat"
+        USE_JQ=false
+        echo -e "${YELLOW}ℹ️  jq no está instalado. Usando formato básico.${NC}"
+        echo -e "${YELLOW}   Para mejor formato, instala jq: brew install jq${NC}"
+        echo ""
+    fi
+    
     echo "Gateway:"
-    curl -s http://localhost:3001/health | jq . || echo "❌ No disponible"
+    RESPONSE=$(curl -s -w "\n%{http_code}" http://localhost:3001/health 2>/dev/null)
+    HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
+    BODY=$(echo "$RESPONSE" | sed '$d')
+    if [ "$HTTP_CODE" = "200" ]; then
+        if [ "$USE_JQ" = true ]; then
+            echo "$BODY" | eval $JQ_CMD
+        else
+            echo "$BODY"
+        fi
+        echo -e "${GREEN}✅ Gateway está saludable${NC}"
+    else
+        echo -e "${RED}❌ No disponible (HTTP $HTTP_CODE)${NC}"
+        if [ -n "$BODY" ]; then
+            echo "$BODY"
+        fi
+    fi
     echo ""
+    
     echo "Auth Service:"
-    curl -s http://localhost:3002/health | jq . || echo "❌ No disponible"
+    RESPONSE=$(curl -s -w "\n%{http_code}" http://localhost:3002/health 2>/dev/null)
+    HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
+    BODY=$(echo "$RESPONSE" | sed '$d')
+    if [ "$HTTP_CODE" = "200" ]; then
+        if [ "$USE_JQ" = true ]; then
+            echo "$BODY" | eval $JQ_CMD
+        else
+            echo "$BODY"
+        fi
+        echo -e "${GREEN}✅ Auth Service está saludable${NC}"
+    else
+        echo -e "${RED}❌ No disponible (HTTP $HTTP_CODE)${NC}"
+        if [ -n "$BODY" ]; then
+            echo "$BODY"
+        fi
+    fi
     echo ""
+    
     echo "Posts Service:"
-    curl -s http://localhost:3003/health | jq . || echo "❌ No disponible"
+    RESPONSE=$(curl -s -w "\n%{http_code}" http://localhost:3003/health 2>/dev/null)
+    HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
+    BODY=$(echo "$RESPONSE" | sed '$d')
+    if [ "$HTTP_CODE" = "200" ]; then
+        if [ "$USE_JQ" = true ]; then
+            echo "$BODY" | eval $JQ_CMD
+        else
+            echo "$BODY"
+        fi
+        echo -e "${GREEN}✅ Posts Service está saludable${NC}"
+    else
+        echo -e "${RED}❌ No disponible (HTTP $HTTP_CODE)${NC}"
+        if [ -n "$BODY" ]; then
+            echo "$BODY"
+        fi
+    fi
     echo ""
+    
     echo "Users Service:"
-    curl -s http://localhost:3004/health | jq . || echo "❌ No disponible"
+    RESPONSE=$(curl -s -w "\n%{http_code}" http://localhost:3004/health 2>/dev/null)
+    HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
+    BODY=$(echo "$RESPONSE" | sed '$d')
+    if [ "$HTTP_CODE" = "200" ]; then
+        if [ "$USE_JQ" = true ]; then
+            echo "$BODY" | eval $JQ_CMD
+        else
+            echo "$BODY"
+        fi
+        echo -e "${GREEN}✅ Users Service está saludable${NC}"
+    else
+        echo -e "${RED}❌ No disponible (HTTP $HTTP_CODE)${NC}"
+        if [ -n "$BODY" ]; then
+            echo "$BODY"
+        fi
+    fi
     echo ""
-    echo "Todos los servicios:"
-    curl -s http://localhost:3001/health/all | jq . || echo "❌ No disponible"
+    
+    echo "Todos los servicios (Gateway):"
+    RESPONSE=$(curl -s -w "\n%{http_code}" http://localhost:3001/health/all 2>/dev/null)
+    HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
+    BODY=$(echo "$RESPONSE" | sed '$d')
+    if [ "$HTTP_CODE" = "200" ]; then
+        if [ "$USE_JQ" = true ]; then
+            echo "$BODY" | eval $JQ_CMD
+        else
+            echo "$BODY"
+        fi
+        echo -e "${GREEN}✅ Health check completo${NC}"
+    else
+        echo -e "${RED}❌ No disponible (HTTP $HTTP_CODE)${NC}"
+        if [ -n "$BODY" ]; then
+            echo "$BODY"
+        fi
+    fi
 }
 
 # Comando shell
