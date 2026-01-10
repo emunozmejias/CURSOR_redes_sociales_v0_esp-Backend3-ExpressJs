@@ -1,0 +1,14 @@
+node_modules
+.next
+out
+dist
+.env
+.env.local
+.env*.local
+*.log
+.DS_Store
+.git
+.gitignore
+README.md
+# No ignorar el script de entrada
+!docker-entrypoint.sh

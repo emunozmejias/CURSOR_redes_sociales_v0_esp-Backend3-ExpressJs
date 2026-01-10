@@ -66,6 +66,8 @@ export interface Comment {
  * Obtiene el token de autenticación actual
  */
 async function getAuthToken(): Promise<string | null> {
+  if (!auth) return null
+  
   const user = auth.currentUser
   if (!user) return null
   

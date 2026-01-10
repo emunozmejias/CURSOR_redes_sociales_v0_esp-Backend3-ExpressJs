@@ -7,7 +7,7 @@ import {
   signOut,
   onAuthStateChanged,
 } from "firebase/auth"
-import { auth } from "./firebase"
+import { auth, initFirebase } from "./firebase"
 import { authApi, usersApi, type User } from "./api-client"
 
 interface UserProfile {
@@ -65,7 +65,22 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }
 
   useEffect(() => {
+    // Inicializar Firebase si no está inicializado
+    if (!auth) {
+      const initialized = initFirebase()
+      if (!initialized.auth) {
+        console.error('Firebase auth no disponible')
+        setLoading(false)
+        return
+      }
+    }
+
     // Suscribirse a cambios en el estado de autenticación de Firebase
+    if (!auth) {
+      setLoading(false)
+      return
+    }
+
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       if (firebaseUser) {
         // Usuario autenticado en Firebase, obtener datos del backend
@@ -86,10 +101,17 @@ export function AuthProvider({ children }: AuthProviderProps) {
    */
   const login = async (email: string, password: string) => {
     try {
+      // Asegurar que Firebase esté inicializado
+      const { auth: firebaseAuth } = auth ? { auth } : initFirebase()
+      if (!firebaseAuth) {
+        return { success: false, error: 'Firebase no está configurado correctamente' }
+      }
+
       // Autenticar con Firebase (cliente) - esto valida la contraseña
-      await signInWithEmailAndPassword(auth, email, password)
+      await signInWithEmailAndPassword(firebaseAuth, email, password)
       
       // Obtener datos del usuario desde el backend
+      // El token se obtiene automáticamente desde Firebase en cada petición
       const userData = await fetchUserData()
       
       if (userData) {
@@ -116,8 +138,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
         return { success: false, error: backendResponse.error }
       }
 
+      // Asegurar que Firebase esté inicializado
+      const { auth: firebaseAuth } = auth ? { auth } : initFirebase()
+      if (!firebaseAuth) {
+        return { success: false, error: 'Firebase no está configurado correctamente' }
+      }
+
       // Luego autenticar en el cliente para obtener la sesión
-      await signInWithEmailAndPassword(auth, email, password)
+      await signInWithEmailAndPassword(firebaseAuth, email, password)
       
       // Usar los datos que devolvió el backend
       if (backendResponse.data?.user) {
@@ -135,7 +163,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
    * Cierra la sesión
    */
   const logout = async () => {
-    await signOut(auth)
+    const { auth: firebaseAuth } = auth ? { auth } : initFirebase()
+    if (firebaseAuth) {
+      await signOut(firebaseAuth)
+    }
     setUser(null)
   }
 

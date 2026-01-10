@@ -101,24 +101,14 @@ Explicame paso a paso como transformar esta aplicación para implementar la Alte
 (recorde que tengo que copiar el archivo .env.local desde proyecto anterior)
 
 📁 FASE 1: Reorganizar Estructura de Carpetas
-[ ] Fase 2: Configurar shared module con Firebase Admin
-[ ] Fase 3: Implementar API Gateway
-[ ] Fase 4: Implementar Auth Service
-[ ] Fase 5: Implementar Posts Service
-[ ] Fase 6: Implementar Users Service
-[ ] Fase 7: Modificar Frontend (api-client + auth-context)
-[ ] Bonus: Configurar Docker Compose
-
-
-📁 FASE 1: Reorganizar Estructura de Carpetas
 📦 FASE 2: Configurar Backend (Express + TypeScript + Shared Module)
 🚪 FASE 3: Implementar API Gateway
 🔐 FASE 4: Implementar Auth Service
 📝 FASE 5: Implementar Posts Service
 👤 FASE 6: Implementar Users Service
+🎨 FASE 7: Modificar Frontend
 
-
-
+(en este punto ejecute los componentes de la aplicación, probe, concursor corregi problema con .env del shared y corregi un warning del front)
 
 
 
@@ -129,6 +119,13 @@ Quiero que implementes uno a uno cada uno de estos 7 pasos mas el bonus pero ant
 
 PROMPT:
 Antes de avanzar al Bonus (Configurar Docker Compose), explicame como ejecutar la aplicación porque la voy a probar en Chrome, espera mi confirmación para avanzar o reporte de errores
+
+
+PROMPT:
+Ahora continua con el Bonus de Docker Compose
+
+
+
 
 
 #############################################################

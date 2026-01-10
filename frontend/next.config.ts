@@ -1,8 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Optimización de fuentes para evitar warnings de preload
-  optimizeFonts: true,
+  // Output standalone para Docker
+  output: 'standalone',
   // Configuración para reducir warnings de recursos precargados
   experimental: {
     optimizePackageImports: ['lucide-react', '@radix-ui/react-icons'],
